@@ -1,0 +1,8 @@
+{
+  "name": "ডায়েরি",
+  "description": "প্রিয় মানুষের ডায়েরি — তুমি আর আমি, আমাদের ছোট্ট পৃথিবীর স্মৃতি ও অনুভূতির রোমান্টিক বাংলা ডায়েরি।",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+@theme {
+  --font-hand: "Galada", "Hind Siliguri", cursive, sans-serif;
+  --font-sans: "Hind Siliguri", system-ui, -apple-system, sans-serif;
+
+  --color-cream: #FDF7F2;
+  --color-cream-soft: #FAF0E8;
+  --color-blush: #FBE8EC;
+  --color-blush-deep: #F4CFD7;
+  --color-rose-gold: #C47D7E;
+  --color-rose-gold-dark: #A65D60;
+  --color-rose-gold-light: #DFB1B2;
+  --color-ink: #3A2427;
+  --color-ink-muted: #785A5E;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.font-handwriting {
+  font-family: var(--font-hand);
+}
+
+/* Subtle paper grain & warm radial wash */
+.diary-canvas {
+  background-color: #FDF7F2;
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(248, 214, 222, 0.45) 0%, transparent 45%),
+    radial-gradient(circle at 88% 25%, rgba(223, 177, 178, 0.28) 0%, transparent 42%),
+    radial-gradient(circle at 50% 85%, rgba(251, 232, 236, 0.5) 0%, transparent 50%);
+}
+
+/* Rose gold metallic gradient accent */
+.rose-gold-gradient {
+  background: linear-gradient(135deg, #D59B9B 0%, #B86E71 52%, #C98687 100%);
+}
+
+.rose-gold-text {
+  background: linear-gradient(135deg, #9F5256 0%, #C47D7E 55%, #8F474B 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Washi tape effect for polaroids */
+.washi-tape {
+  background: linear-gradient(
+    90deg,
+    rgba(246, 215, 220, 0.78) 0%,
+    rgba(252, 236, 232, 0.86) 50%,
+    rgba(241, 200, 207, 0.78) 100%
+  );
+  box-shadow: 0 1px 3px rgba(95, 55, 60, 0.12);
+  backdrop-filter: blur(2px);
+}
+
+/* Floating background hearts animation (compositor-only) */
+@keyframes floatHeartUp {
+  0% {
+    transform: translate3d(0, 105vh, 0) scale(0.75) rotate(-8deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--heart-opacity, 0.25);
+  }
+  50% {
+    transform: translate3d(var(--heart-sway, 18px), 48vh, 0) scale(1) rotate(8deg);
+  }
+  88% {
+    opacity: var(--heart-opacity, 0.25);
+  }
+  100% {
+    transform: translate3d(calc(var(--heart-sway, 18px) * -0.5), -12vh, 0) scale(0.85) rotate(-6deg);
+    opacity: 0;
+  }
+}
+
+.floating-heart {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: floatHeartUp var(--heart-duration, 16s) linear var(--heart-delay, 0s) infinite;
+}
+
+/* Android-style smooth view & bottom sheet transitions */
+@keyframes sheetSlideUp {
+  from {
+    transform: translate3d(0, 100%, 0);
+    opacity: 0.6;
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes modalFadeScale {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes tabFadeIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-sheet-up {
+  animation: sheetSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-modal-in {
+  animation: modalFadeScale 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-tab-in {
+  animation: tabFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-heart {
+    animation: none;
+    display: none;
+  }
+  .animate-sheet-up,
+  .animate-modal-in,
+  .animate-tab-in {
+    animation: none;
+  }
+}
+
+/* Safe area padding for mobile bottom nav */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
