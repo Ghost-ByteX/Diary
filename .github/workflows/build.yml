@@ -39,9 +39,10 @@ jobs:
                   }
               }
           '''
-          s = s.replace('buildTypes {', signing + '    buildTypes {')
-          s = s.replace('release {', 'release {\n            signingConfig signingConfigs.release', 1)
+          s = s.replace('buildTypes {', signing + '    buildTypes {', 1)
+          s = re.sub(r'(buildTypes\s*\{\s*release\s*\{)', r'\1\n            signingConfig signingConfigs.release', s, count=1)
           open(p, 'w').write(s)
+          print(open(p).read())
           PY
       - name: Decode keystore
         run: echo "${{ secrets.KEYSTORE_BASE64 }}" | tr -d ' \n\r\t' | base64 -d > android/emon.keystore
