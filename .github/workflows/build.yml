@@ -44,7 +44,7 @@ jobs:
           open(p, 'w').write(s)
           PY
       - name: Decode keystore
-        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > android/emon.keystore
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | tr -d ' \n\r\t' | base64 -d > android/emon.keystore
       - name: Build signed APK
         working-directory: android
         env:
