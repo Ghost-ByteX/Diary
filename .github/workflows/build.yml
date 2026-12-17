@@ -17,12 +17,21 @@ jobs:
       - run: npm install @capacitor/core@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/share@7 --legacy-peer-deps
       - run: npm install -D @capacitor/cli@7 --legacy-peer-deps
       - run: npx vite build --base=./
-      - run: npx cap init তুমিময় com.emon.diary --web-dir=dist || true
+      - name: Create capacitor config
+        run: |
+          rm -f capacitor.config.ts capacitor.config.js capacitor.config.json
+          cat > capacitor.config.json << 'JSON'
+          {
+            "appId": "com.emon.diary",
+            "appName": "তুমিময়",
+            "webDir": "dist"
+          }
+          JSON
       - run: npx cap add android
       - run: npx cap sync android
       - name: Set version and signing
         env:
-          VERSION_CODE: ${{ github.run_number }}
+          VERSION_CODE: ${{ 【entity-github¦canonical_name=GitHub】.run_number }}
         run: |
           python3 - << 'PY'
           import os, re
