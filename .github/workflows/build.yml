@@ -25,7 +25,7 @@ jobs:
           cat > capacitor.config.json << 'JSON'
           {
             "appId": "com.emon.diary",
-            "appName": "তুমিময়",
+            "appName": "Dear You",
             "webDir": "dist"
           }
           JSON
