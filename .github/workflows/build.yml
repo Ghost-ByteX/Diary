@@ -1,4 +1,6 @@
 name: Build APK
+permissions:
+  contents: write
 on:
   workflow_dispatch:
 jobs:
@@ -61,7 +63,9 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew assembleRelease
-      - uses: actions/upload-artifact@v4
+      - name: Publish APK
+        uses: softprops/action-gh-release@v2
         with:
-          name: Diary-APK
-          path: android/app/build/outputs/apk/release/*.apk
+          tag_name: v${{ env.GITHUB_RUN_NUMBER }}
+          name: তুমিময় v${{ env.GITHUB_RUN_NUMBER }}
+          files: android/app/build/outputs/apk/release/*.apk
