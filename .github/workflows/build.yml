@@ -31,6 +31,8 @@ jobs:
           JSON
       - run: npx cap add android
       - run: npx cap sync android
+      - run: npm install -D @capacitor/assets --legacy-peer-deps
+      - run: npx capacitor-assets generate --android
       - name: Set version and signing
         run: |
           python3 - << 'PY'
@@ -67,5 +69,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.GITHUB_RUN_NUMBER }}
-          name: তুমিময় v${{ env.GITHUB_RUN_NUMBER }}
+          name: Dear You v${{ env.GITHUB_RUN_NUMBER }}
           files: android/app/build/outputs/apk/release/*.apk
