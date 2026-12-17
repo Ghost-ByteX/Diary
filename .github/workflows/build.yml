@@ -30,15 +30,14 @@ jobs:
       - run: npx cap add android
       - run: npx cap sync android
       - name: Set version and signing
-        env:
-          VERSION_CODE: ${{ 【entity-github¦canonical_name=GitHub】.run_number }}
         run: |
           python3 - << 'PY'
           import os, re
+          v = os.environ['GITHUB_RUN_NUMBER']
           p = 'android/app/build.gradle'
           s = open(p).read()
-          s = re.sub(r'versionCode \d+', 'versionCode ' + os.environ['VERSION_CODE'], s)
-          s = re.sub(r'versionName "[^"]*"', 'versionName "1.' + os.environ['VERSION_CODE'] + '"', s)
+          s = re.sub(r'versionCode \d+', 'versionCode ' + v, s)
+          s = re.sub(r'versionName "[^"]*"', 'versionName "1.' + v + '"', s)
           signing = '''
               signingConfigs {
                   release {
