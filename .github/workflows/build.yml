@@ -14,11 +14,12 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: npm install --legacy-peer-deps
-      - run: npm install @capacitor/core @capacitor/android --legacy-peer-deps
+      - run: npm install @capacitor/core @capacitor/android @capacitor/filesystem @capacitor/share --legacy-peer-deps
       - run: npm install -D @capacitor/cli --legacy-peer-deps
       - run: npx vite build --base=./
-      - run: npx cap init Diary com.emon.diary --web-dir=dist
+      - run: npx cap init তুমিময় com.emon.diary --web-dir=dist || true
       - run: npx cap add android
+      - run: npx cap sync android
       - name: Set version and signing
         env:
           VERSION_CODE: ${{ github.run_number }}
