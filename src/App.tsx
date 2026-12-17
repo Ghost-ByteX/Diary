@@ -977,8 +977,8 @@ export default function App() {
             <Heart className="w-4 h-4 fill-[#D88D96] text-[#B86E71] dark:text-[#E5A3A8]" />
             <span className="h-px w-8 bg-gradient-to-l from-transparent to-[#D59B9B] dark:to-[#8C4E56]" />
           </div>
-          <h1 className="font-handwriting text-4xl sm:text-5xl md:text-[3.4rem] leading-tight text-center rose-gold-text text-balance px-10">
-            তুমিময়
+          <h1 className="font-brand-title font-bold text-4xl sm:text-5xl md:text-[3.5rem] leading-tight text-center rose-gold-text text-balance px-10">
+            Dear You
           </h1>
           <p className="mt-1 text-sm sm:text-[15px] text-[#785A5E] dark:text-[#C7A1A6] font-medium">
             তুমি আর আমি — আমাদের ছোট্ট পৃথিবী

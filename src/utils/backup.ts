@@ -148,7 +148,7 @@ export async function exportBackupFile(
       });
 
       await Share.share({
-        title: 'প্রিয় মানুষের ডায়েরি — ব্যাকআপ',
+        title: 'Dear You — ব্যাকআপ',
         text: 'আমাদের ডায়েরির সব ছবি ও নোটের ব্যাকআপ ফাইল',
         url: writeResult.uri,
         dialogTitle: 'ব্যাকআপ সংরক্ষণ বা শেয়ার করুন',

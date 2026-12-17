@@ -55,8 +55,8 @@ export function PinLockScreen({ expectedPin, onUnlock }: PinLockScreenProps) {
           <div className="w-12 h-12 mx-auto rounded-full bg-[#FBE8EC] dark:bg-[#3F2229] flex items-center justify-center text-[#A65D60] dark:text-[#F0B2B7]">
             <Lock className="w-5 h-5" />
           </div>
-          <h1 className="font-handwriting text-4xl text-[#8F4349] dark:text-[#F4C4C9]">
-            তুমিময়
+          <h1 className="font-brand-title font-bold text-4xl text-[#8F4349] dark:text-[#F4C4C9]">
+            Dear You
           </h1>
           <p className="text-xs text-[#785A5E] dark:text-[#C7A1A6]">
             খুলতে আপনার ৪ সংখ্যার পিন দিন
