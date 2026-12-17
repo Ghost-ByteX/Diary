@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, ImageOff, Trash2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Heart, ImageOff, Trash2, X } from 'lucide-react';
 import { DiaryPhoto } from '../types/diary';
 import { formatBanglaDate } from '../utils/banglaDate';
 
@@ -11,6 +11,7 @@ interface LightboxModalProps {
   onPrev: () => void;
   onNext: () => void;
   onDelete: (id: string) => void;
+  onToggleFavorite: (id: string) => void;
 }
 
 export function LightboxModal({
@@ -21,6 +22,7 @@ export function LightboxModal({
   onPrev,
   onNext,
   onDelete,
+  onToggleFavorite,
 }: LightboxModalProps) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [imgError, setImgError] = useState(false);
@@ -45,6 +47,8 @@ export function LightboxModal({
 
   if (!photo) return null;
 
+  const isFav = Boolean(photo.isFavorite);
+
   return (
     <div
       role="dialog"
@@ -53,12 +57,26 @@ export function LightboxModal({
       className="fixed inset-0 z-50 flex flex-col bg-[#1F1214]/92 backdrop-blur-md text-[#FFF8F5] animate-modal-in"
     >
       {/* Top Action Bar */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
-        <span className="text-sm text-[#F5D6DC] tabular-nums">
+      <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-white/10">
+        <span className="text-xs sm:text-sm text-[#F5D6DC] tabular-nums truncate">
           {formatBanglaDate(photo.date)}
+          {photo.place?.trim() ? ` · ${photo.place.trim()}` : ''}
         </span>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => onToggleFavorite(photo.id)}
+            aria-label={isFav ? 'প্রিয় থেকে সরান' : 'প্রিয় করুন'}
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+          >
+            <Heart
+              className={`w-5 h-5 ${
+                isFav ? 'fill-[#FF6B85] text-[#FF6B85]' : 'text-[#FFE6EA]'
+              }`}
+            />
+          </button>
+
           {!confirmDelete ? (
             <button
               type="button"
@@ -124,26 +142,31 @@ export function LightboxModal({
           className="relative max-w-2xl w-full flex flex-col items-center"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="w-full max-h-[68vh] bg-[#FFFCFA] p-3 pb-4 rounded-sm shadow-2xl border border-[#F0DCDE]">
+          <div className="w-full max-h-[72vh] bg-[#FFFCFA] dark:bg-[#2B181D] p-3 pb-4 rounded-sm shadow-2xl border border-[#F0DCDE] dark:border-[#4F3037]">
             {!imgError && photo.src ? (
               <img
                 src={photo.src}
                 alt={photo.caption || 'প্রিয় মুহূর্ত'}
                 referrerPolicy="no-referrer"
                 onError={() => setImgError(true)}
-                className="w-full max-h-[58vh] object-contain mx-auto bg-[#F9ECEE]"
+                className="w-full max-h-[56vh] object-contain mx-auto bg-[#F9ECEE] dark:bg-[#3A2228]"
               />
             ) : (
-              <div className="w-full h-64 flex flex-col items-center justify-center gap-2 bg-[#FBE8EC] text-[#785A5E]">
+              <div className="w-full h-64 flex flex-col items-center justify-center gap-2 bg-[#FBE8EC] dark:bg-[#3A2228] text-[#785A5E] dark:text-[#DFB6BC]">
                 <ImageOff className="w-8 h-8" />
                 <span className="text-sm">ছবি লোড করা যায়নি</span>
               </div>
             )}
 
-            <div className="pt-3 px-1 text-center">
-              <p className="font-handwriting text-xl sm:text-2xl text-[#3A2427] leading-relaxed">
+            <div className="pt-3 px-1 text-center space-y-1">
+              <p className="font-handwriting text-xl sm:text-2xl text-[#3A2427] dark:text-[#F7E8EA] leading-relaxed">
                 {photo.caption || 'আমাদের একটি প্রিয় মুহূর্ত'}
               </p>
+              {photo.place?.trim() && (
+                <p className="text-xs text-[#785A5E] dark:text-[#C7A1A6]">
+                  স্থান: {photo.place.trim()}
+                </p>
+              )}
             </div>
           </div>
         </div>

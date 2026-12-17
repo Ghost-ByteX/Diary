@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-hand: "Galada", "Hind Siliguri", cursive, sans-serif;
@@ -22,6 +23,11 @@
     color: var(--color-ink);
     -webkit-tap-highlight-color: transparent;
   }
+
+  html.dark {
+    background-color: #1A0F12;
+    color: #F7E8EA;
+  }
 }
 
 .font-handwriting {
@@ -37,6 +43,14 @@
     radial-gradient(circle at 50% 85%, rgba(251, 232, 236, 0.5) 0%, transparent 50%);
 }
 
+html.dark .diary-canvas {
+  background-color: #1A0F12;
+  background-image:
+    radial-gradient(circle at 15% 12%, rgba(143, 67, 73, 0.24) 0%, transparent 48%),
+    radial-gradient(circle at 85% 28%, rgba(110, 48, 56, 0.2) 0%, transparent 45%),
+    radial-gradient(circle at 50% 85%, rgba(88, 35, 43, 0.22) 0%, transparent 52%);
+}
+
 /* Rose gold metallic gradient accent */
 .rose-gold-gradient {
   background: linear-gradient(135deg, #D59B9B 0%, #B86E71 52%, #C98687 100%);
@@ -44,6 +58,13 @@
 
 .rose-gold-text {
   background: linear-gradient(135deg, #9F5256 0%, #C47D7E 55%, #8F474B 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html.dark .rose-gold-text {
+  background: linear-gradient(135deg, #F3C2C6 0%, #DF9D9F 55%, #F0B6BA 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -59,6 +80,15 @@
   );
   box-shadow: 0 1px 3px rgba(95, 55, 60, 0.12);
   backdrop-filter: blur(2px);
+}
+
+html.dark .washi-tape {
+  background: linear-gradient(
+    90deg,
+    rgba(196, 125, 126, 0.65) 0%,
+    rgba(223, 177, 178, 0.7) 50%,
+    rgba(184, 110, 113, 0.65) 100%
+  );
 }
 
 /* Floating background hearts animation (compositor-only) */
