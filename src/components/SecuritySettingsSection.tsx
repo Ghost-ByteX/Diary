@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Check, KeyRound, Lock, Moon, Sun, Unlock, X } from 'lucide-react';
+import { useAndroidBackHandler } from '../hooks/useAndroidBackHandler';
 import { AppSettings } from '../types/diary';
 
 interface SecuritySettingsSectionProps {
@@ -30,6 +31,8 @@ export function SecuritySettingsSection({
     setConfirmPinInput('');
     setError('');
   };
+
+  useAndroidBackHandler(flowMode !== 'idle', resetForm);
 
   const onlyFourDigits = (value: string) => value.replace(/\D/g, '').slice(0, 4);
 

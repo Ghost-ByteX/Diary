@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Camera, Check, X } from 'lucide-react';
+import { useAndroidBackHandler } from '../hooks/useAndroidBackHandler';
 import { getTodayISO } from '../utils/banglaDate';
 
 interface AddPhotoSheetProps {
@@ -30,6 +31,8 @@ export function AddPhotoSheet({
       setError('');
     }
   }, [isOpen, initialImageDataUrl]);
+
+  useAndroidBackHandler(Boolean(isOpen && initialImageDataUrl), onClose);
 
   if (!isOpen || !initialImageDataUrl) return null;
 

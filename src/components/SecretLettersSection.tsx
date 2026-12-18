@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Check, Lock, LockOpen, MailOpen, Plus, Trash2, X } from 'lucide-react';
+import { useAndroidBackHandler } from '../hooks/useAndroidBackHandler';
 import { SecretLetter } from '../types/diary';
 import {
   formatBanglaDate,
@@ -32,6 +33,12 @@ export function SecretLettersSection({
   const [error, setError] = useState('');
   const [readingLetter, setReadingLetter] = useState<SecretLetter | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
+  useAndroidBackHandler(composerOpen, () => setComposerOpen(false));
+  useAndroidBackHandler(readingLetter !== null, () => setReadingLetter(null));
+  useAndroidBackHandler(confirmDeleteId !== null, () =>
+    setConfirmDeleteId(null),
+  );
 
   const todayISO = getTodayISO();
 

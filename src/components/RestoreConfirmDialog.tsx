@@ -1,4 +1,5 @@
 import { AlertTriangle, Check, X } from 'lucide-react';
+import { useAndroidBackHandler } from '../hooks/useAndroidBackHandler';
 import { DiaryBackupPayload } from '../utils/backup';
 import { formatBanglaDate, toBanglaDigits } from '../utils/banglaDate';
 
@@ -13,6 +14,8 @@ export function RestoreConfirmDialog({
   onCancel,
   onConfirm,
 }: RestoreConfirmDialogProps) {
+  useAndroidBackHandler(Boolean(pendingBackup), onCancel);
+
   if (!pendingBackup) return null;
 
   const photoCount = pendingBackup.data.photos.length;

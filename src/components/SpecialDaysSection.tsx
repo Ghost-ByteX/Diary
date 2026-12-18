@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { CalendarHeart, Check, Pencil, Plus, Repeat, Trash2, X } from 'lucide-react';
+import { useAndroidBackHandler } from '../hooks/useAndroidBackHandler';
 import { SpecialDay } from '../types/diary';
 import {
   formatBanglaDate,
@@ -31,6 +32,11 @@ export function SpecialDaysSection({
   const [isYearly, setIsYearly] = useState(true);
   const [error, setError] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
+  useAndroidBackHandler(editorOpen, () => setEditorOpen(false));
+  useAndroidBackHandler(confirmDeleteId !== null, () =>
+    setConfirmDeleteId(null),
+  );
 
   const sortedDays = useMemo(() => {
     return [...specialDays]

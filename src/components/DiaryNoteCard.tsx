@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pencil, Sparkles, Trash2 } from 'lucide-react';
 import { MOOD_LABEL_MAP } from '../data/demoData';
+import { useAndroidBackHandler } from '../hooks/useAndroidBackHandler';
 import { DiaryNote } from '../types/diary';
 import { formatBanglaDate, formatBanglaTime } from '../utils/banglaDate';
 
@@ -18,6 +19,8 @@ export function DiaryNoteCard({
   onDelete,
 }: DiaryNoteCardProps) {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  useAndroidBackHandler(confirmingDelete, () => setConfirmingDelete(false));
+
   const moodLabel = note.mood ? MOOD_LABEL_MAP[note.mood] : '';
   const timeLabel = formatBanglaTime(note.createdAt);
 

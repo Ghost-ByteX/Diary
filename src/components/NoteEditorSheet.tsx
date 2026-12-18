@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Check, Sparkles, X } from 'lucide-react';
+import { AlertTriangle, Check, Sparkles, X } from 'lucide-react';
 import { MOOD_LABEL_MAP, MOOD_OPTIONS } from '../data/demoData';
+import { useAndroidBackHandler } from '../hooks/useAndroidBackHandler';
 import { NoteMood } from '../types/diary';
 import { getTodayISO } from '../utils/banglaDate';
 import {
@@ -61,44 +62,98 @@ export function NoteEditorSheet({
   const [isTitleManual, setIsTitleManual] = useState(false);
   const [isMoodManual, setIsMoodManual] = useState(false);
   const [error, setError] = useState('');
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [initialSnapshot, setInitialSnapshot] = useState<{
+    title: string;
+    text: string;
+    date: string;
+    mood?: NoteMood;
+  }>({ title: '', text: '', date: getTodayISO(), mood: undefined });
 
   useEffect(() => {
-    if (!mode) return;
+    if (!mode) {
+      setConfirmDiscard(false);
+      return;
+    }
     setError('');
+    setConfirmDiscard(false);
     if (mode.type === 'create') {
+      const today = getTodayISO();
       setTitle('');
       setText('');
-      setDate(getTodayISO());
+      setDate(today);
       setMood(undefined);
       setIsTitleManual(false);
       setIsMoodManual(false);
+      setInitialSnapshot({ title: '', text: '', date: today, mood: undefined });
     } else if (mode.type === 'edit') {
       const hasCustomTitle =
         Boolean(mode.title.trim()) && mode.title.trim() !== 'আজকের নোট';
-      setTitle(hasCustomTitle ? mode.title : '');
+      const initTitle = hasCustomTitle ? mode.title : '';
+      setTitle(initTitle);
       setText(mode.text);
       setDate(mode.date);
       setMood(mode.mood);
       setIsTitleManual(hasCustomTitle);
       setIsMoodManual(Boolean(mode.mood));
+      setInitialSnapshot({
+        title: initTitle,
+        text: mode.text,
+        date: mode.date,
+        mood: mode.mood,
+      });
     } else if (mode.type === 'today') {
       const rawTitle = mode.title?.trim() ?? '';
       const hasCustomTitle =
         Boolean(mode.id) && Boolean(rawTitle) && rawTitle !== 'আজকের নোট';
-      setTitle(hasCustomTitle ? rawTitle : '');
+      const initTitle = hasCustomTitle ? rawTitle : '';
+      const initDate = mode.date || getTodayISO();
+      const initMood = mode.id ? mode.mood : undefined;
+      setTitle(initTitle);
       setText(mode.text);
-      setDate(mode.date || getTodayISO());
-      setMood(mode.id ? mode.mood : undefined);
+      setDate(initDate);
+      setMood(initMood);
       setIsTitleManual(hasCustomTitle);
       setIsMoodManual(Boolean(mode.id && mode.mood));
+      setInitialSnapshot({
+        title: initTitle,
+        text: mode.text,
+        date: initDate,
+        mood: initMood,
+      });
     }
   }, [mode]);
+
+  const isEditing =
+    Boolean(mode) &&
+    (mode?.type === 'edit' || (mode?.type === 'today' && Boolean(mode.id)));
+
+  const hasUnsavedChanges = Boolean(mode) && (isEditing
+    ? text !== initialSnapshot.text ||
+      title !== initialSnapshot.title ||
+      date !== initialSnapshot.date ||
+      mood !== initialSnapshot.mood
+    : text.trim().length > 0 || title.trim().length > 0);
+
+  const handleAttemptClose = () => {
+    if (hasUnsavedChanges) {
+      setConfirmDiscard(true);
+    } else {
+      onClose();
+    }
+  };
+
+  useAndroidBackHandler(Boolean(mode), () => {
+    if (confirmDiscard) {
+      setConfirmDiscard(false);
+    } else {
+      handleAttemptClose();
+    }
+  });
 
   if (!mode) return null;
 
   const isToday = mode.type === 'today';
-  const isEditing =
-    mode.type === 'edit' || (mode.type === 'today' && Boolean(mode.id));
   const heading =
     mode.type === 'create'
       ? 'ডায়েরির নতুন পাতা'
@@ -157,10 +212,10 @@ export function NoteEditorSheet({
       aria-modal="true"
       aria-label={heading}
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#2A1518]/55 backdrop-blur-sm sm:p-4"
-      onClick={onClose}
+      onClick={handleAttemptClose}
     >
       <div
-        className="w-full sm:max-w-lg bg-[#FFF9F6] dark:bg-[#27171B] border-t sm:border border-[#EED3D6] dark:border-[#4D2E35] rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden animate-sheet-up"
+        className="relative w-full sm:max-w-lg bg-[#FFF9F6] dark:bg-[#27171B] border-t sm:border border-[#EED3D6] dark:border-[#4D2E35] rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden animate-sheet-up"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="sm:hidden pt-3 pb-1 flex justify-center">
@@ -173,7 +228,7 @@ export function NoteEditorSheet({
           </h2>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleAttemptClose}
             aria-label="বন্ধ করুন"
             className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full hover:bg-[#FBECEF] dark:hover:bg-[#3B2127] text-[#785A5E] dark:text-[#CFA9AE] transition-colors cursor-pointer"
           >
@@ -297,7 +352,7 @@ export function NoteEditorSheet({
           <div className="flex items-center gap-3 pt-2">
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleAttemptClose}
               className="flex-1 min-h-[48px] px-4 rounded-xl border border-[#E6C7CB] dark:border-[#54333A] bg-white dark:bg-[#2F1B20] hover:bg-[#FAF0E8] dark:hover:bg-[#3A2228] text-sm font-medium text-[#5C3D41] dark:text-[#EED9DC] transition-colors cursor-pointer"
             >
               বাতিল
@@ -311,6 +366,49 @@ export function NoteEditorSheet({
             </button>
           </div>
         </form>
+
+        {confirmDiscard && (
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="discard-note-title"
+            className="absolute inset-0 z-20 flex items-center justify-center bg-[#2A1518]/60 backdrop-blur-xs p-5 animate-modal-in"
+          >
+            <div className="w-full max-w-sm rounded-2xl bg-[#FFFDFB] dark:bg-[#27171B] border border-[#EED3D6] dark:border-[#533239] p-5 shadow-xl space-y-4">
+              <div className="flex items-center gap-2.5 text-[#8F4349] dark:text-[#F4C4C9]">
+                <AlertTriangle className="w-5 h-5 shrink-0" />
+                <h3
+                  id="discard-note-title"
+                  className="font-handwriting text-xl leading-snug"
+                >
+                  নোটটি সেভ না করেই বের হবেন?
+                </h3>
+              </div>
+              <p className="text-xs sm:text-sm leading-relaxed text-[#5C3D41] dark:text-[#DFC9CC]">
+                আপনার লেখা কথাগুলো এখনো সংরক্ষণ করা হয়নি। বের হয়ে গেলে পরিবর্তনগুলো হারিয়ে যাবে।
+              </p>
+              <div className="flex items-center gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setConfirmDiscard(false)}
+                  className="flex-1 min-h-[44px] px-3 rounded-xl border border-[#E6C7CB] dark:border-[#54333A] bg-white dark:bg-[#2F1B20] text-xs sm:text-sm font-medium text-[#5C3D41] dark:text-[#EED9DC] cursor-pointer"
+                >
+                  লিখতে থাকুন
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmDiscard(false);
+                    onClose();
+                  }}
+                  className="flex-1 min-h-[44px] px-3 rounded-xl bg-[#C94B57] hover:bg-[#B23A46] text-xs sm:text-sm font-semibold text-white cursor-pointer"
+                >
+                  হ্যাঁ, বের হোন
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

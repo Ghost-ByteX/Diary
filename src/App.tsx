@@ -1,4 +1,6 @@
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { App as CapApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import {
   ArrowLeft,
   BookHeart,
@@ -42,6 +44,7 @@ import {
   DEMO_SECRET_LETTERS,
   DEMO_SPECIAL_DAYS,
 } from './data/demoData';
+import { dispatchOpenOverlayBackHandler } from './hooks/useAndroidBackHandler';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import {
   AppSettings,
@@ -276,6 +279,18 @@ export default function App() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const hasMigratedLegacyNotesRef = useRef(false);
+  const lastHomeBackPressRef = useRef<number>(0);
+
+  const isLocked =
+    !isUnlocked &&
+    appSettings.pinEnabled &&
+    /^\d{4}$/.test(appSettings.pinCode);
+
+  const activeTabRef = useRef<TabId>(activeTab);
+  activeTabRef.current = activeTab;
+
+  const isLockedRef = useRef<boolean>(isLocked);
+  isLockedRef.current = isLocked;
 
   // One-time migration from legacy storage & auto-fill missing/placeholder note titles & moods
   useEffect(() => {
@@ -358,6 +373,78 @@ export default function App() {
       setToastMessage(null);
     }, 2800);
   };
+
+  const showToastRef = useRef(showToast);
+  showToastRef.current = showToast;
+
+  useEffect(() => {
+    lastHomeBackPressRef.current = 0;
+  }, [activeTab]);
+
+  // Android hardware back button handling via @capacitor/app
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+
+    let isMounted = true;
+    let removeHandle: (() => Promise<void>) | null = null;
+
+    const handleHardwareBack = () => {
+      // Locked screen: never unlock or reset PIN; use double-press exit
+      if (isLockedRef.current) {
+        const now = Date.now();
+        if (
+          lastHomeBackPressRef.current > 0 &&
+          now - lastHomeBackPressRef.current <= 2000
+        ) {
+          void CapApp.exitApp();
+        } else {
+          lastHomeBackPressRef.current = now;
+          showToastRef.current('আবার চাপ দিলে অ্যাপ বন্ধ হবে');
+        }
+        return;
+      }
+
+      // 1. Close topmost open dialog, modal, editor, viewer, PIN screen or confirmation popup
+      if (dispatchOpenOverlayBackHandler()) {
+        lastHomeBackPressRef.current = 0;
+        return;
+      }
+
+      // 2. If not on home tab, navigate back to home tab
+      if (activeTabRef.current !== 'home') {
+        lastHomeBackPressRef.current = 0;
+        setActiveTab('home');
+        return;
+      }
+
+      // 3. On home tab: double back within 2 seconds exits the app
+      const now = Date.now();
+      if (
+        lastHomeBackPressRef.current > 0 &&
+        now - lastHomeBackPressRef.current <= 2000
+      ) {
+        void CapApp.exitApp();
+      } else {
+        lastHomeBackPressRef.current = now;
+        showToastRef.current('আবার চাপ দিলে অ্যাপ বন্ধ হবে');
+      }
+    };
+
+    void CapApp.addListener('backButton', handleHardwareBack).then((handle) => {
+      if (!isMounted) {
+        void handle.remove();
+        return;
+      }
+      removeHandle = () => handle.remove();
+    });
+
+    return () => {
+      isMounted = false;
+      if (removeHandle) {
+        void removeHandle();
+      }
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -924,16 +1011,23 @@ export default function App() {
     showToast('সব ফিরিয়ে আনা হয়েছে');
   };
 
-  if (
-    !isUnlocked &&
-    appSettings.pinEnabled &&
-    /^\d{4}$/.test(appSettings.pinCode)
-  ) {
+  if (isLocked) {
     return (
-      <PinLockScreen
-        expectedPin={appSettings.pinCode}
-        onUnlock={() => setIsUnlocked(true)}
-      />
+      <>
+        <PinLockScreen
+          expectedPin={appSettings.pinCode}
+          onUnlock={() => setIsUnlocked(true)}
+        />
+        {toastMessage && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#3A2427]/92 dark:bg-[#F7E8EA]/95 text-[#FFF8F5] dark:text-[#2A1518] text-xs font-medium shadow-lg backdrop-blur-sm whitespace-nowrap animate-modal-in"
+          >
+            {toastMessage}
+          </div>
+        )}
+      </>
     );
   }
 

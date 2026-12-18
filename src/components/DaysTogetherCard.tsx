@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CalendarHeart, Check, Heart, Pencil, X } from 'lucide-react';
+import { useAndroidBackHandler } from '../hooks/useAndroidBackHandler';
 import {
   formatBanglaDate,
   getDaysBetweenISO,
@@ -22,6 +23,8 @@ export function DaysTogetherCard({
   useEffect(() => {
     setDraftDate(startDate);
   }, [startDate]);
+
+  useAndroidBackHandler(editing, () => setEditing(false));
 
   const todayISO = getTodayISO();
   const rawDays = getDaysBetweenISO(startDate, todayISO);
